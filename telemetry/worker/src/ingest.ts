@@ -102,7 +102,7 @@ export async function handleIngest(request: Request, env: Env, ctx: ExecutionCon
 	const envelope = parsed as Envelope;
 
 	if (env.DROP_DEV_BUILDS === "true" && isDevBuild(envelope.context.lib_version)) {
-		console.error("drop: dev build:", envelope.context.lib_version);
+		console.error("drop: dev build");
 		return ok();
 	}
 

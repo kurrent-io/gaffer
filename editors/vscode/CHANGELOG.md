@@ -1,5 +1,11 @@
 # gaffer-vscode
 
+## 0.1.9
+
+### Patch Changes
+
+- 9068e77: The extension's bundled `solid-js` and `cross-spawn` are updated to patched releases.
+
 ## 0.1.8
 
 ### Patch Changes

@@ -101,6 +101,11 @@ export async function handleIngest(request: Request, env: Env, ctx: ExecutionCon
 	}
 	const envelope = parsed as Envelope;
 
+	if (env.DROP_DEV_BUILDS === "true" && isDevBuild(envelope.context.lib_version)) {
+		console.error("drop: dev build");
+		return ok();
+	}
+
 	// Stitch a session_id. If stitching fails (D1 outage, schema drift)
 	// drop the envelope rather than forwarding it without `$session_id`.
 	// PostHog tolerates events that lack the property - they just don't
@@ -232,6 +237,16 @@ function rateLimitKey(request: Request): string {
 	const tailParts = tail ? tail.split(":") : [];
 	const fill = Array(Math.max(0, 8 - headParts.length - tailParts.length)).fill("0");
 	return [...headParts, ...fill, ...tailParts].slice(0, 4).join(":");
+}
+
+// A `dev` or `test` prerelease identifier marks a build that never shipped:
+// `just cli build` stamps `<version>-dev`, a bare `go build` `0.0.0-dev`, the
+// extension's test harness `0.0.0-test`. Real prereleases (`0.4.0-rc.1`) are
+// releases with real users, so only these two identifiers count.
+export function isDevBuild(libVersion: string): boolean {
+	const prerelease = /^[^-+]*-([^+]*)/.exec(libVersion)?.[1];
+	if (prerelease === undefined) return false;
+	return prerelease.split(".").some((id) => id === "dev" || id === "test");
 }
 
 function ok(): Response {

@@ -6,7 +6,7 @@
 	"type": "module",
 	"main": "src/index.ts",
 	"scripts": {
-		"gen-types": "wrangler types --env staging",
+		"gen-types": "wrangler types --env staging --strict-vars=false",
 		"build": "pnpm run gen-types",
 		"check": "pnpm run build && eslint . && prettier --check . && tsc --noEmit",
 		"fix": "eslint --fix . && prettier --write .",

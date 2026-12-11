@@ -1,7 +1,7 @@
 import { exports } from "cloudflare:workers";
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { handleIngest } from "../src/ingest";
+import { handleIngest, isDevBuild } from "../src/ingest";
 import { applyMigrations, resetTables } from "./migrations";
 
 const validEnvelope = {
@@ -194,6 +194,37 @@ describe("POST /v1/ingest", () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
+	async function ingestWith(dropDevBuilds: string, libVersion: string): Promise<Response> {
+		const envelope = { ...envelopeWithInvoker, context: { ...envelopeWithInvoker.context, lib_version: libVersion } };
+		const ctx = createExecutionContext();
+		const res = await handleIngest(
+			new Request("https://example.com/v1/ingest", { method: "POST", body: JSON.stringify(envelope) }),
+			{ ...env, DROP_DEV_BUILDS: dropDevBuilds } as Env,
+			ctx,
+		);
+		await waitOnExecutionContext(ctx);
+		return res;
+	}
+
+	it("drops (200, no forward, no merge) a dev build when DROP_DEV_BUILDS is on", async () => {
+		const res = await ingestWith("true", "0.0.1-dev");
+
+		expect(res.status).toBe(200);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("forwards a real prerelease when DROP_DEV_BUILDS is on", async () => {
+		await ingestWith("true", "0.4.0-rc.1");
+
+		expect(fetchMock).toHaveBeenCalled();
+	});
+
+	it("forwards a dev build when DROP_DEV_BUILDS is off", async () => {
+		await ingestWith("false", "0.0.1-dev");
+
+		expect(fetchMock).toHaveBeenCalled();
+	});
+
 	it.each([
 		["IPv4 keyed whole", "203.0.113.7", "203.0.113.7"],
 		["IPv6 collapsed to the /64 prefix", "2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:db8:1:2"],
@@ -283,5 +314,21 @@ describe("unmatched routes", () => {
 		const res = await worker.fetch(new Request("https://example.com/v1/ingest"));
 		expect(res.status).toBe(405);
 		expect(res.headers.get("allow")).toBe("POST");
+	});
+});
+
+describe("isDevBuild", () => {
+	it.each([
+		["0.0.1-dev", true],
+		["0.5.0-dev", true],
+		["0.0.0-test", true],
+		["1.2.0-dev.3", true],
+		["0.0.1-dev+abc123", true],
+		["0.4.2", false],
+		["0.4.0-rc.1", false],
+		["1.0.0-beta.2+build.dev", false],
+		["0.4.0-devtools.1", false],
+	])("%s -> %s", (version, expected) => {
+		expect(isDevBuild(version)).toBe(expected);
 	});
 });

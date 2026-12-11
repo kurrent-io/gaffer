@@ -23,11 +23,11 @@
 		"@eslint/js": "^10.0.1",
 		"@kurrent/gaffer-telemetry": "workspace:*",
 		"@types/node": "^25.9.1",
-		"eslint": "^10.4.0",
+		"eslint": "^10.16.0",
 		"prettier": "^3.9.6",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.59.4",
-		"vitest": "^4.1.11",
-		"wrangler": "^4.114.0"
+		"typescript-eslint": "^8.75.0",
+		"vitest": "^4.1.12",
+		"wrangler": "^4.173.0"
 	}
 }

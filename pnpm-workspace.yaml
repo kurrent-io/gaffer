@@ -26,7 +26,11 @@ minimumReleaseAgeExclude:
   - qs@6.15.2
 
 overrides:
-  "ws@>=8.0.0 <8.21.0": ">=8.21.0 <9.0.0"
+  # miniflare pins these exactly, so a patched release never reaches us
+  # through a range bump. Drop each once miniflare's own pin catches up.
+  "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9.0.0"
+  "undici@>=7.0.0 <7.30.1": ">=7.30.1 <8.0.0"
+  "sharp@>=0.35.0 <0.35.6": ">=0.35.6 <0.36.0"
   "yaml@>=2.0.0 <2.8.3": ">=2.8.3"
 
 peerDependencyRules:

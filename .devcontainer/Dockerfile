@@ -21,7 +21,7 @@ ARG TARGETARCH
 ARG JUST_VERSION=1.52.0
 ARG DOTNET_SDK_VERSION=10.0.301
 ARG GO_VERSION=1.26.4
-ARG NODE_VERSION=22.22.3
+ARG NODE_VERSION=22.23.5
 
 # just (task runner)
 RUN case "${TARGETARCH}" in \
@@ -62,8 +62,8 @@ RUN case "${TARGETARCH}" in \
 
 # Node (+ pnpm via the bundled corepack)
 RUN case "${TARGETARCH}" in \
-      amd64) ARCH=x64;   SHA256=c7a10d6816da8eaaa7534dd73c71c6e2b2c391dbbf845e364902d156615dd1b8 ;; \
-      arm64) ARCH=arm64; SHA256=cc8bc82b2dd0b595c3b95a4c3c9c8c350907cff011afbdee3d1379e812e1e3e3 ;; \
+      amd64) ARCH=x64;   SHA256=c54118104acc524633b5abe106bbf44a53126ec8b4e5fa105cb92b5d7de8a1a1 ;; \
+      arm64) ARCH=arm64; SHA256=8bd3dc69eee8f3f226315a80d7d1d4faccf217a4c8fae500168ac2e38f3bdba3 ;; \
       *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
  && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${ARCH}.tar.gz" -o /tmp/node.tar.gz \

@@ -67,16 +67,15 @@ jobs:
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         id: changesets
         with:
-          version: pnpm bump-versions
+          version-script: pnpm bump-versions
           # Runs only when no pending changesets remain - the moment
           # right after the Version Packages PR merges. Dispatches
           # release-publish.yml; package publish + worker prod deploy
           # happen there.
-          publish: gh workflow run release-publish.yml -f dry_run=false
-          commit: "chore(release): version packages"
-          title: "Version Packages"
+          publish-script: gh workflow run release-publish.yml -f dry_run=false
+          commit-message: "chore(release): version packages"
+          pr-title: "Version Packages"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   detect-changes:
